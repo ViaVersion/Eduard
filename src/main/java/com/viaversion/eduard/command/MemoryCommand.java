@@ -1,7 +1,7 @@
 package com.viaversion.eduard.command;
 
 import com.viaversion.eduard.command.base.CommandHandler;
-import com.viaversion.eduard.util.EmbedMessageUtil;
+import com.viaversion.eduard.util.ComponentMessageUtil;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 
 public final class MemoryCommand implements CommandHandler {
@@ -10,11 +10,11 @@ public final class MemoryCommand implements CommandHandler {
     public void action(final SlashCommandInteractionEvent event) {
         final long totalMemory = Runtime.getRuntime().totalMemory();
         final long freeMemory = Runtime.getRuntime().freeMemory();
-        event.replyEmbeds(EmbedMessageUtil.getMessage(
+        event.replyComponents(ComponentMessageUtil.container(
             "Total: " + toMegabytes(totalMemory)
                 + "\nFree: " + toMegabytes(freeMemory)
                 + "\nUsed: " + (toMegabytes(totalMemory - freeMemory)))
-        ).queue();
+        ).useComponentsV2().queue();
     }
 
     private static String toMegabytes(final long bytes) {

@@ -77,7 +77,7 @@ public class AthenaHelper {
             JsonObject detectionObject = detection.getAsJsonObject();
             String type = detectionObject.get("type").getAsString();
             String message = detectionObject.get("message").getAsString();
-            String text = ComponentMessageUtil.truncate("**" + type + "**\n" + message, Math.min(MAX_DETECTION_LENGTH, remainingLength));
+            String text = ComponentMessageUtil.truncate("-# " + type + "\n" + message, Math.min(MAX_DETECTION_LENGTH, remainingLength));
             remainingLength -= text.length();
             shown++;
 
@@ -102,7 +102,9 @@ public class AthenaHelper {
         HttpRequest request = HttpRequest.newBuilder()
             .POST(HttpRequest.BodyPublishers.ofString(data))
             .uri(URI.create("https://athena.viaversion.workers.dev/v0/analyze/" + type))
-            .header("Content-Type", "application/json").header("User-Agent", "Eduard")
+            .header("Content-Type", type.equals("url") ? "application/json" : "text/plain")
+            .header("Accept", "application/json")
+            .header("User-Agent", "Eduard")
             .timeout(Duration.ofSeconds(2))
             .build();
         return sendRequest(request);
@@ -111,7 +113,7 @@ public class AthenaHelper {
     public int sendProxyRequest(String platformName, String platformVersion) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://athena.viaversion.workers.dev/v0/proxy/difference?platform=" + platformName + "&platformstring=" + platformVersion))
-            .header("Content-Type", "application/json").header("User-Agent", "Eduard")
+            .header("Accept", "text/plain").header("User-Agent", "Eduard")
             .timeout(Duration.ofSeconds(1))
             .build();
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
